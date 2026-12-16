@@ -171,16 +171,19 @@ Workflow này tự động kích hoạt khi đẩy code hoặc tạo Pull Reques
    ```
    - Upload `Output/Calculator-Setup.exe` lên mục **Artifacts** với tên `Calculator-Setup-Windows` để tiện tải về kiểm thử sau mỗi lần push hoặc Pull Request (`if-no-files-found: error` đảm bảo báo lỗi nếu thiếu file).
 
-9. **Tự động tạo GitHub Release khi đẩy tag phiên bản**
+9. **Tự động tạo hoặc cập nhật GitHub Release**
    ```yaml
-   - name: Create GitHub Release (on version tags v*)
-     if: startsWith(github.ref, 'refs/tags/v')
+   - name: Create or Update GitHub Release
+     if: github.event_name != 'pull_request'
      uses: softprops/action-gh-release@v2
      with:
+       tag_name: ${{ startsWith(github.ref, 'refs/tags/v') && github.ref_name || 'latest' }}
+       name: ${{ startsWith(github.ref, 'refs/tags/v') && format('Calculator {0}', github.ref_name) || 'Latest Build' }}
        files: Output/Calculator-Setup.exe
        generate_release_notes: true
    ```
-   - Chỉ chạy khi đẩy tag có tiền tố `v*` (`refs/tags/v...`), tự động tạo **GitHub Release**, sinh release notes và đính kèm trực tiếp `Output/Calculator-Setup.exe` cho người dùng cuối tải về.
+   - Chạy mỗi khi `push` lên nhánh chính, đẩy tag `v*`, hoặc bấm chạy thủ công (bỏ qua khi là Pull Request).
+   - Nếu đẩy tag `v*`, tự động tạo **GitHub Release** theo đúng số phiên bản (`Calculator vX.Y.Z`); nếu đẩy code lên `main`/`master`, tự động tạo hoặc cập nhật bản **`Latest Build`** (`tag: latest`) và đính kèm `Output/Calculator-Setup.exe` mới nhất.
 
 ---
 
